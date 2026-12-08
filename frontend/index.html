@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project MedSupply | Predictive Healthcare Supply Intelligence</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { background-color: #0b1120; color: #e2e8f0; font-family: 'Inter', system-ui, sans-serif; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 0.75rem; }
+  </style>
+</head>
+<body class="min-h-screen p-6">
+  <div class="max-w-7xl mx-auto space-y-6">
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-gray-800 pb-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">AI SUPPLY INTELLIGENCE</span>
+          <span class="text-xs text-gray-400">Live Simulation Engine</span>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-bold text-white mt-1">Project MedSupply</h1>
+        <p class="text-sm text-gray-400">Preventing Essential Medicine Stockouts Across Healthcare Networks Before They Happen</p>
+      </div>
+      <button onclick="simulateSpike()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium rounded-lg transition">
+        + Simulate Demand Surge (Facility A)
+      </button>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card p-4">
+        <p class="text-xs text-gray-400 uppercase">Connected Facilities</p>
+        <p id="kpi-facilities" class="text-3xl font-bold text-white mt-1">--</p>
+        <p class="text-xs text-emerald-400 mt-1">Real-time telemetry active</p>
+      </div>
+      <div class="card p-4 border-l-4 border-l-rose-500">
+        <p class="text-xs text-gray-400 uppercase">Predicted Stockouts (≤5 Days)</p>
+        <p id="kpi-shortages" class="text-3xl font-bold text-rose-400 mt-1">--</p>
+        <p class="text-xs text-gray-400 mt-1">Immediate intervention required</p>
+      </div>
+      <div class="card p-4 border-l-4 border-l-cyan-500">
+        <p class="text-xs text-gray-400 uppercase">Smart Redistribution Plans</p>
+        <p id="kpi-transfers" class="text-3xl font-bold text-cyan-400 mt-1">--</p>
+        <p class="text-xs text-gray-400 mt-1">Surplus-to-deficit matches</p>
+      </div>
+      <div class="card p-4 border-l-4 border-l-amber-500">
+        <p class="text-xs text-gray-400 uppercase">Expiry & Wastage Alerts</p>
+        <p id="kpi-expiry" class="text-3xl font-bold text-amber-400 mt-1">--</p>
+        <p class="text-xs text-gray-400 mt-1">Prioritized for redistribution</p>
+      </div>
+    </section>
+
+    <!-- Main Grid: Chart + AI Decision Intelligence -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="card p-5 lg:col-span-2">
+        <h2 class="text-lg font-semibold text-white mb-3">Days of Inventory Runway by Facility & Medicine</h2>
+        <canvas id="runwayChart" height="130"></canvas>
+      </div>
+      <div class="card p-5 space-y-3 overflow-y-auto max-h-[380px]">
+        <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+          AI Decision Intelligence
+        </h2>
+        <div id="ai-insights-list" class="space-y-3 text-sm"></div>
+      </div>
+    </section>
+
+    <!-- Smart Redistribution & Procurement Tables -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Smart Resource Redistribution -->
+      <div class="card p-5">
+        <h2 class="text-lg font-semibold text-white mb-3">Smart Resource Redistribution Recommendations</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="text-xs text-gray-400 border-b border-gray-800">
+              <tr>
+                <th class="pb-2">Medicine</th>
+                <th class="pb-2">Route (From → To)</th>
+                <th class="pb-2">Units</th>
+                <th class="pb-2">New Runway</th>
+              </tr>
+            </thead>
+            <tbody id="redistribution-table" class="divide-y divide-gray-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Intelligent Procurement Planning -->
+      <div class="card p-5">
+        <h2 class="text-lg font-semibold text-white mb-3">Intelligent Procurement Planning</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="text-xs text-gray-400 border-b border-gray-800">
+              <tr>
+                <th class="pb-2">Facility</th>
+                <th class="pb-2">Medicine</th>
+                <th class="pb-2">Order Qty</th>
+                <th class="pb-2">Lead Time</th>
+              </tr>
+            </thead>
+            <tbody id="procurement-table" class="divide-y divide-gray-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Facility Inventory & Expiry Risk Table -->
+    <section class="card p-5">
+      <h2 class="text-lg font-semibold text-white mb-3">Network-Wide Inventory & Expiry Risk Matrix</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="text-xs text-gray-400 border-b border-gray-800">
+            <tr>
+              <th class="pb-2">Facility</th>
+              <th class="pb-2">Medicine</th>
+              <th class="pb-2">Current Stock</th>
+              <th class="pb-2">Daily Burn</th>
+              <th class="pb-2">Stockout In</th>
+              <th class="pb-2">Expiry (Days)</th>
+              <th class="pb-2">Status</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-table" class="divide-y divide-gray-800"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Fallback embedded dataset so frontend works standalone even if backend is offline
+    const FALLBACK_DATA = {
+      kpis: { total_facilities: 3, critical_shortages: 3, active_transfers: 3, expiry_alerts: 2 },
+      inventory: [
+        { facility_name: "Facility A (Metro General)", medicine_name: "Medicine X (Insulin Glargine)", current_stock: 100, daily_consumption: 20, days_until_stockout: 5.0, days_to_expiry: 120, status: "CRITICAL_SHORTAGE" },
+        { facility_name: "Facility B (District Medical)", medicine_name: "Medicine X (Insulin Glargine)", current_stock: 500, daily_consumption: 10, days_until_stockout: 50.0, days_to_expiry: 95, status: "SURPLUS" },
+        { facility_name: "Facility C (Rural Clinic)", medicine_name: "Medicine Y (Ceftriaxone 1g)", current_stock: 80, daily_consumption: 20, days_until_stockout: 4.0, days_to_expiry: 60, status: "CRITICAL_SHORTAGE" },
+        { facility_name: "Facility A (Metro General)", medicine_name: "Medicine Y (Ceftriaxone 1g)", current_stock: 420, daily_consumption: 15, days_until_stockout: 28.0, days_to_expiry: 35, status: "SURPLUS" },
+        { facility_name: "Facility B (District Medical)", medicine_name: "Medicine Z (Epinephrine)", current_stock: 20, daily_consumption: 5, days_until_stockout: 4.0, days_to_expiry: 180, status: "CRITICAL_SHORTAGE" },
+        { facility_name: "Facility C (Rural Clinic)", medicine_name: "Medicine Z (Epinephrine)", current_stock: 120, daily_consumption: 2, days_until_stockout: 60.0, days_to_expiry: 40, status: "SURPLUS" }
+      ],
+      redistributions: [
+        { medicine_name: "Medicine X (Insulin)", from_facility: "Facility B", to_facility: "Facility A", transfer_units: 180, recipient_post_transfer_days: 14.0 },
+        { medicine_name: "Medicine Y (Ceftriaxone)", from_facility: "Facility A", to_facility: "Facility C", transfer_units: 200, recipient_post_transfer_days: 14.0 },
+        { medicine_name: "Medicine Z (Epinephrine)", from_facility: "Facility C", to_facility: "Facility B", transfer_units: 50, recipient_post_transfer_days: 14.0 }
+      ],
+      procurement: [
+        { facility_name: "Facility A", medicine_name: "Medicine X", recommended_order_units: 140, supplier_lead_time_days: 7 },
+        { facility_name: "Facility C", medicine_name: "Medicine Y", recommended_order_units: 120, supplier_lead_time_days: 6 },
+        { facility_name: "Facility B", medicine_name: "Medicine Z", recommended_order_units: 40, supplier_lead_time_days: 8 }
+      ],
+      ai_insights: [
+        { title: "Prevent Stockout of Medicine X at Facility A", explanation: "Facility A will deplete Medicine X in 5.0 days (100 units at 20/day). Facility B holds a 50-day surplus (500 units). Transferring 180 units extends Facility A's runway to 14.0 days." },
+        { title: "Prevent Stockout & Expiry of Medicine Y", explanation: "Facility C faces stockout in 4.0 days while Facility A has 420 units expiring in 35 days. Immediate transfer of 200 units prevents both stockout and wastage." },
+        { title: "Emergency Epinephrine Rebalancing", explanation: "Facility B has only 4.0 days of Medicine Z left. Transferring 50 units from Facility C's 60-day reserve stabilizes emergency readiness." }
+      ]
+    };
+
+    let chartInstance = null;
+    let currentData = FALLBACK_DATA;
+
+    function renderDashboard(data) {
+      currentData = data;
+      document.getElementById("kpi-facilities").textContent = data.kpis.total_facilities;
+      document.getElementById("kpi-shortages").textContent = data.kpis.critical_shortages;
+      document.getElementById("kpi-transfers").textContent = data.kpis.active_transfers;
+      document.getElementById("kpi-expiry").textContent = data.kpis.expiry_alerts;
+
+      // AI Insights
+      const insightsEl = document.getElementById("ai-insights-list");
+      insightsEl.innerHTML = data.ai_insights.map(item => `
+        <div class="p-3 rounded-lg bg-gray-900/90 border border-cyan-500/30">
+          <p class="font-semibold text-cyan-300">${item.title}</p>
+          <p class="text-gray-300 text-xs mt-1 leading-relaxed">${item.explanation}</p>
+        </div>
+      `).join("");
+
+      // Redistribution Table
+      document.getElementById("redistribution-table").innerHTML = data.redistributions.map(r => `
+        <tr>
+          <td class="py-2.5 font-medium text-white">${r.medicine_name}</td>
+          <td class="py-2.5 text-gray-300">${r.from_facility} → <span class="text-cyan-400">${r.to_facility}</span></td>
+          <td class="py-2.5 font-semibold text-emerald-400">+${r.transfer_units}</td>
+          <td class="py-2.5 text-gray-300">${r.recipient_post_transfer_days} days</td>
+        </tr>
+      `).join("");
+
+      // Procurement Table
+      document.getElementById("procurement-table").innerHTML = data.procurement.map(p => `
+        <tr>
+          <td class="py-2.5 text-white">${p.facility_name}</td>
+          <td class="py-2.5 text-gray-300">${p.medicine_name}</td>
+          <td class="py-2.5 font-semibold text-amber-400">${p.recommended_order_units} units</td>
+          <td class="py-2.5 text-gray-400">${p.supplier_lead_time_days} days</td>
+        </tr>
+      `).join("");
+
+      // Inventory Table
+      document.getElementById("inventory-table").innerHTML = data.inventory.map(inv => {
+        const badge = inv.status === "CRITICAL_SHORTAGE"
+          ? `<span class="px-2 py-0.5 text-xs rounded bg-rose-500/20 text-rose-400 border border-rose-500/30">Critical</span>`
+          : inv.status === "SURPLUS"
+          ? `<span class="px-2 py-0.5 text-xs rounded bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">Surplus</span>`
+          : `<span class="px-2 py-0.5 text-xs rounded bg-emerald-500/20 text-emerald-400">Healthy</span>`;
+        return `
+          <tr>
+            <td class="py-2.5 font-medium text-white">${inv.facility_name}</td>
+            <td class="py-2.5 text-gray-300">${inv.medicine_name}</td>
+            <td class="py-2.5 text-gray-300">${inv.current_stock}</td>
+            <td class="py-2.5 text-gray-400">${inv.daily_consumption}/day</td>
+            <td class="py-2.5 font-semibold ${inv.days_until_stockout <= 5 ? 'text-rose-400' : 'text-gray-200'}">${inv.days_until_stockout} days</td>
+            <td class="py-2.5 ${inv.days_to_expiry <= 45 ? 'text-amber-400 font-semibold' : 'text-gray-400'}">${inv.days_to_expiry} days</td>
+            <td class="py-2.5">${badge}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // Chart
+      const ctx = document.getElementById("runwayChart").getContext("2d");
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: data.inventory.map(i => `${i.facility_name.split(" ")[1]} - ${i.medicine_name.split("(")[0].trim()}`),
+          datasets: [{
+            label: "Days Until Stockout",
+            data: data.inventory.map(i => i.days_until_stockout),
+            backgroundColor: data.inventory.map(i => i.days_until_stockout <= 5 ? "#f43f5e" : "#06b6d4"),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { grid: { color: "#1f2937" }, ticks: { color: "#9ca3af" } },
+            x: { grid: { display: false }, ticks: { color: "#9ca3af" } }
+          }
+        }
+      });
+    }
+
+    async function loadDashboard() {
+      try {
+        const res = await fetch("http://127.0.0.1:8000/api/dashboard");
+        if (!res.ok) throw new Error("Backend offline");
+        const data = await res.json();
+        renderDashboard(data);
+      } catch (e) {
+        renderDashboard(FALLBACK_DATA);
+      }
+    }
+
+    function simulateSpike() {
+      const updated = JSON.parse(JSON.stringify(currentData));
+      updated.inventory[0].daily_consumption = 33.3;
+      updated.inventory[0].days_until_stockout = 3.0;
+      updated.ai_insights[0].explanation = "ALERT: Demand spike detected at Facility A! Medicine X stockout accelerated from 5.0 days to 3.0 days. Priority dispatch of 220 units from Facility B triggered.";
+      renderDashboard(updated);
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
